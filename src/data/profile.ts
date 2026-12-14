@@ -10,6 +10,8 @@ import mcnHome from '../assets/shots/mycoolnurse/home.png';
 import mcnWard from '../assets/shots/mycoolnurse/ward.png';
 import mcnCase from '../assets/shots/mycoolnurse/case.png';
 import mcnLibrary from '../assets/shots/mycoolnurse/library.png';
+import mcnCoop from '../assets/shots/mycoolnurse/coop.png';
+import mcnChat from '../assets/shots/mycoolnurse/chat.png';
 
 // Everything the site says lives here. Edit this file to update the portfolio;
 // a push to main rebuilds and publishes it (see README.md).
@@ -175,22 +177,25 @@ export const sideProjects: SideProject[] = [
     name: 'MyCoolNurse',
     tagline: 'A 3D clinical-judgment game for nurses',
     description:
-      'Nurses work a shift of AI-written patients who change with every decision, at a difficulty that adapts from student to critical-care expert. Clinical facts trace to official sources.',
+      'Nurses work a shift of AI-written patients who change with every decision, at a difficulty that adapts from student to critical-care expert, alone or with friends covering the same unit. Clinical facts trace to official sources.',
     highlights: [
-      'Live AI cases with server-side adaptive difficulty and a switchable LLM engine.',
-      'Serverless on AWS: Lambda, API Gateway, DynamoDB, Cognito, S3 and CloudFront, all in Terraform.',
-      '3D ward built with Three.js; plays on phones as well as desktop.',
+      'Live AI cases with server-side adaptive difficulty and a switchable LLM engine (Claude or OpenAI).',
+      'Co-op shifts for up to six nurses over WebSockets, with team chat, walkie-talkie voice and AI-moderated messages.',
+      'Admin dashboard that keeps AI spend in check: daily and monthly budgets, per-feature caps and a cheaper fallback model past the warning line.',
+      'Serverless on AWS: Lambda, API Gateway (HTTP and WebSocket), DynamoDB, Cognito, S3 and CloudFront, all in Terraform. The 3D ward (Three.js) plays on phones, tablets and laptops.',
     ],
-    stack: ['TypeScript', 'Three.js', 'Vite', 'AWS Lambda', 'DynamoDB', 'Terraform'],
+    stack: ['TypeScript', 'Three.js', 'Vite', 'WebSockets', 'AWS Lambda', 'DynamoDB', 'Terraform'],
     live: 'https://mycoolnurse.zaeimi.dev',
     repo: 'https://github.com/arax-zaeimi/mycoolnurse',
     shots: [
       { src: mcnHome, alt: 'MyCoolNurse home: the 3D nurse character, tonight’s drug buddy and the game modes', caption: 'Home' },
       { src: mcnWard, alt: 'MyCoolNurse 3D ward: the nurse on a medical-surgical unit with a new patient arriving in bed 1', caption: 'The ward' },
       { src: mcnCase, alt: 'MyCoolNurse AI-written patient case: a 74-year-old on post-op day 3, with the previous nurse’s report', caption: 'AI patient' },
+      { src: mcnCoop, alt: 'MyCoolNurse co-op shift: two nurses in teal and berry scrubs on a medical-surgical unit, with the team strip, shift code and invite button', caption: 'Co-op shift' },
+      { src: mcnChat, alt: 'MyCoolNurse team chat during a co-op shift: quick replies, a message from a teammate and a report button', caption: 'Team chat' },
       { src: mcnLibrary, alt: 'MyCoolNurse drug library: 212 drugs with high-alert flags, interactions and Canadian brands', caption: 'Drug library' },
     ],
-    shotsNote: 'Captured from the live site; the patient case was written by the AI during the shift.',
+    shotsNote: 'Home, ward, patient and library are from the live site, where the AI wrote the patient during the shift. The co-op screens come from a local test server with two test nurses and a sample patient.',
     accent: 'cyan',
   },
 ];
