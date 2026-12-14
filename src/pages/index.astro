@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, hero, stats, work, sideProjects, openSource, experience, skills, education, languages } from '../data/profile';
+import { publicRepos, monthYear } from '../lib/github';
+
+const repos = await publicRepos(site.githubUser);
+const byName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
+const listed = new Set(openSource.map((o) => o.repo.toLowerCase()));
+
+// Curated repos first, then any public repo tagged with the GitHub topic "portfolio".
+const oss = [
+  ...openSource.map((o) => ({ ...o, gh: byName.get(o.repo.toLowerCase()) })),
+  ...repos
+    .filter((r) => r.topics.includes('portfolio') && !listed.has(r.name.toLowerCase()) && !r.fork && !r.archived)
+    .map((r) => ({ repo: r.name, blurb: r.description ?? '', gh: r })),
+].filter((o) => repos.length === 0 || o.gh); // with live data, hide repos that went private or were deleted
+
+const updated = new Date().toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'America/Toronto' });
+const year = new Date().getFullYear();
+const nav = [
+  ['Work', '#work'], ['Projects', '#projects'], ['Experience', '#experience'], ['Open source', '#open-source'], ['Skills', '#skills'],
+];
+const orbit = [
+  { r: 1, items: ['C#', '.NET', 'Azure'] },
+  { r: 2, items: ['MCP', 'AI Agents', 'LLMs', 'Semantic Kernel'] },
+  { r: 3, items: ['Kubernetes', 'Terraform', 'AWS', 'TypeScript', 'PostgreSQL'] },
+];
+---
+<Base>
+  <header class="nav" data-nav>
+    <div class="wrap nav-in">
+      <a class="logo" href="#top" aria-label={`${site.name}, home`}><span class="logo-mark">AZ</span><span class="logo-name">{site.name}</span></a>
+      <nav aria-label="Sections">
+        <ul>{nav.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
+      <div class="nav-social">
+        <a href={site.links.github} aria-label="GitHub" rel="me noopener" target="_blank"><Icon name="github" /></a>
+        <a href={site.links.linkedin} aria-label="LinkedIn" rel="me noopener" target="_blank"><Icon name="linkedin" /></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="glow g1" aria-hidden="true"></div>
+      <div class="glow g2" aria-hidden="true"></div>
+      <div class="grid-bg" aria-hidden="true"></div>
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span>{hero.eyebrow}</p>
+          <h1 class="reveal">
+            <span class="name">{site.name}</span>
+            <span class="sr-only"> ({site.fullName}), {site.role}. </span>
+            <span class="headline" aria-hidden="true">{hero.headline[0]} <em>{hero.headline[1]}</em></span>
+          </h1>
+          <p class="lede reveal">{hero.intro}</p>
+          <div class="cta reveal">
+            <a class="btn primary" href="#work">See my work <Icon name="arrow" /></a>
+            <a class="btn" href={site.links.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" /> LinkedIn</a>
+            <a class="btn" href={site.links.github} rel="me noopener" target="_blank"><Icon name="github" /> GitHub</a>
+          </div>
+        </div>
+
+        <div class="orrery" aria-hidden="true">
+          <div class="core"><span>AZ</span></div>
+          {orbit.map((ring) => (
+            <div class={`ring ring-${ring.r}`}>
+              {ring.items.map((item, i) => (
+                <div class="arm" style={`--a:${(360 / ring.items.length) * i + ring.r * 23}deg`}>
+                  <span class="planet">{item}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="wrap">
+        <ul class="stats" aria-label="Highlights">
+          {stats.map((s) => (
+            <li class="stat reveal"><strong>{s.value}</strong><span>{s.label}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Selected work -->
+    <section class="section" id="work" aria-labelledby="work-h">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker"><span>01</span> Selected work</p>
+          <h2 id="work-h">AI agents and platforms in production</h2>
+          <p class="sec-sub">What I have designed, built and shipped, and the difference it made.</p>
+        </div>
+        <div class="work-grid">
+          {work.map((w, i) => (
+            <article class={`card work accent-${w.accent} reveal ${i === 0 ? 'wide' : ''}`}>
+              <div class="work-top">
+                <p class="card-kicker">{w.kicker}</p>
+                {w.note && <p class="tag-note">{w.note.startsWith('Source') && <Icon name="lock" size={13} />}{w.note}</p>}
+              </div>
+              <h3>{w.title}</h3>
+              <p class="summary">{w.summary}</p>
+              {w.metric && (
+                <p class="metric"><strong>{w.metric.value}</strong><span>{w.metric.label}</span></p>
+              )}
+              <ul class="points">{w.points.map((p) => <li>{p}</li>)}</ul>
+              <ul class="chips" aria-label="Technologies">{w.stack.map((s) => <li>{s}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Side projects -->
+    <section class="section" id="projects" aria-labelledby="projects-h">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker"><span>02</span> Live projects</p>
+          <h2 id="projects-h">Things I build on my own time, live on zaeimi.dev</h2>
+          <p class="sec-sub">Designed, built, secured and deployed end to end. Open them and try.</p>
+        </div>
+        <div class="proj-grid">
+          {sideProjects.map((p) => (
+            <article class={`card proj accent-${p.accent} reveal`}>
+              <div class="proj-head">
+                <h3>{p.name}</h3>
+                {p.live && <span class="live"><span class="pulse" aria-hidden="true"></span>Live</span>}
+              </div>
+              <p class="tagline">{p.tagline}</p>
+              <p class="summary">{p.description}</p>
+              <ul class="points">{p.highlights.map((h) => <li>{h}</li>)}</ul>
+              <ul class="chips" aria-label="Technologies">{p.stack.map((s) => <li>{s}</li>)}</ul>
+              <div class="proj-links">
+                {p.live && <a class="btn primary sm" href={p.live} target="_blank" rel="noopener">Open {p.name} <Icon name="external" size={15} /></a>}
+                {p.repo && <a class="btn sm" href={p.repo} target="_blank" rel="noopener"><Icon name="github" size={15} /> Source</a>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="section" id="experience" aria-labelledby="exp-h">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker"><span>03</span> Experience</p>
+          <h2 id="exp-h">10+ years, from enterprise .NET to AI agents</h2>
+        </div>
+        <ol class="timeline">
+          {experience.map((j) => (
+            <li class="job reveal">
+              <div class="job-when"><time>{j.start}</time> – <time>{j.end}</time></div>
+              <div class="job-body">
+                <h3>{j.role} <span class="at">· {j.company}</span></h3>
+                <p class="job-place"><Icon name="pin" size={13} /> {j.place}</p>
+                <ul class="points">{j.points.map((p) => <li>{p}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- Open source -->
+    {oss.length > 0 && (
+      <section class="section" id="open-source" aria-labelledby="oss-h">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="kicker"><span>04</span> Open source</p>
+            <h2 id="oss-h">On GitHub</h2>
+            <p class="sec-sub">Experiments, tools and research code. <a class="inline" href={site.links.github} target="_blank" rel="me noopener">All repositories <Icon name="arrow" size={14} /></a></p>
+          </div>
+          <ul class="oss-grid">
+            {oss.map((o) => (
+              <li class="card oss reveal">
+                <a href={o.gh?.url ?? `${site.links.github}/${o.repo}`} target="_blank" rel="noopener">
+                  <h3><Icon name="github" size={16} /> {o.repo}</h3>
+                  <p>{o.blurb}</p>
+                  <p class="oss-meta">
+                    {o.gh?.language && <span><i class={`lang lang-${o.gh.language.replace(/[^a-z]/gi, '').toLowerCase()}`} aria-hidden="true"></i>{o.gh.language}</span>}
+                    {o.gh && o.gh.stars > 0 && <span><Icon name="star" size={13} /> {o.gh.stars}</span>}
+                    {o.gh?.pushedAt && <span>Updated {monthYear(o.gh.pushedAt)}</span>}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <!-- Skills -->
+    <section class="section" id="skills" aria-labelledby="skills-h">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="kicker"><span>05</span> Skills</p>
+          <h2 id="skills-h">The toolbox</h2>
+        </div>
+        <div class="skills-grid">
+          {skills.map((s) => (
+            <div class="card skill reveal">
+              <h3>{s.group}</h3>
+              <ul class="chips">{s.items.map((i) => <li>{i}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="edu-grid">
+          <div class="card reveal">
+            <p class="card-kicker">Education</p>
+            {education.map((e) => (
+              <div class="edu">
+                <h3>{e.degree}</h3>
+                <p class="edu-school">{e.school} · {e.place} · <span>{e.years}</span></p>
+                {e.note && <p class="edu-note">{e.note}</p>}
+              </div>
+            ))}
+          </div>
+          <div class="card reveal">
+            <p class="card-kicker">Languages</p>
+            <ul class="langs">
+              {languages.map((l) => <li><strong>{l.name}</strong><span>{l.level}</span></li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section contact" id="contact" aria-labelledby="contact-h">
+      <div class="wrap">
+        <div class="contact-card reveal">
+          <div class="glow g3" aria-hidden="true"></div>
+          <p class="kicker"><span>06</span> Contact</p>
+          <h2 id="contact-h">Let’s build something that ships.</h2>
+          <p class="sec-sub">I’m based in Ottawa and work remotely across Canada. The fastest way to reach me is LinkedIn.</p>
+          <div class="cta">
+            <a class="btn primary lg" href={site.links.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" /> Message me on LinkedIn</a>
+            <a class="btn lg" href={site.links.github} rel="me noopener" target="_blank"><Icon name="github" /> Follow on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot-in">
+      <p>© {year} {site.fullName}</p>
+      <p class="muted">Updated {updated} · Built with Astro</p>
+    </div>
+  </footer>
+
+  <script>
+    // Fade sections in as they scroll into view (skipped when motion is reduced).
+    const els = document.querySelectorAll<HTMLElement>('.reveal');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      els.forEach((e) => e.classList.add('in'));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -8% 0px' });
+      els.forEach((e) => io.observe(e));
+    }
+    // Solid nav once the page scrolls.
+    const nav = document.querySelector('[data-nav]');
+    const onScroll = () => nav?.classList.toggle('scrolled', scrollY > 12);
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  </script>
+</Base>
