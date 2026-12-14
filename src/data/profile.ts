@@ -1,8 +1,21 @@
+import type { ImageMetadata } from 'astro';
+import orrHome from '../assets/shots/orrery/home.png';
+import orrFlows from '../assets/shots/orrery/flows.png';
+import orrMonitoring from '../assets/shots/orrery/monitoring.png';
+import orrMcp from '../assets/shots/orrery/mcp.png';
+import pkbToday from '../assets/shots/peekaboo/today.png';
+import pkbGrowth from '../assets/shots/peekaboo/growth.png';
+import pkbHealth from '../assets/shots/peekaboo/health.png';
+import mcnHome from '../assets/shots/mycoolnurse/home.png';
+import mcnWard from '../assets/shots/mycoolnurse/ward.png';
+import mcnCase from '../assets/shots/mycoolnurse/case.png';
+import mcnLibrary from '../assets/shots/mycoolnurse/library.png';
+
 // Everything the site says lives here. Edit this file to update the portfolio;
 // a push to main rebuilds and publishes it (see README.md).
 
 export const site = {
-  url: 'https://zaeimi.dev',
+  url: 'https://arax.zaeimi.dev',
   name: 'Arax Zaeimi',
   fullName: 'Mohammadmahdi (Arax) Zaeimi',
   legalName: 'Mohammadmahdi Zaeimi',
@@ -36,6 +49,9 @@ export const stats = [
   { value: '4,000+', label: 'payments a day through a fintech platform I designed' },
 ];
 
+/** A screenshot of the real app. Put new ones in src/assets/shots/<project>/ and import them above. */
+export type Shot = { src: ImageMetadata; alt: string; caption: string };
+
 export type Work = {
   kicker: string;
   title: string;
@@ -45,6 +61,8 @@ export type Work = {
   metric?: { value: string; label: string };
   links?: { label: string; href: string }[];
   note?: string;
+  shots?: Shot[];
+  shotsNote?: string;
   accent: 'cyan' | 'violet' | 'amber' | 'rose' | 'green';
 };
 
@@ -63,6 +81,13 @@ export const work: Work[] = [
     stack: ['TypeScript', 'Node.js', 'Fastify', 'React', 'MCP', 'ACP', 'SQLite', 'Docker', 'Vitest', 'Playwright'],
     metric: { value: '3 weeks → 1', label: 'a full sprint delivered in a week' },
     note: 'Source available on request',
+    shots: [
+      { src: orrHome, alt: 'Orrery home: agents running, items waiting on you, open pull requests, monthly spend and a sprint pipeline from plan to release', caption: 'Mission control: every work item from plan to release' },
+      { src: orrFlows, alt: 'Orrery flow for a user story: implement, PR review, test locally and merge for each task, then deploy to staging, with auto-pilot and auto-merge', caption: 'Flows: agents take each task from code to merge, step by step' },
+      { src: orrMonitoring, alt: 'Orrery daily monitoring report: incident summary, findings and dependency vulnerabilities across services', caption: 'Daily monitoring: incidents, findings and fixes, written by an agent' },
+      { src: orrMcp, alt: 'Orrery MCP servers: databases per environment with read-only production, plus Azure DevOps, GitHub, Datadog and Atlassian', caption: 'MCP gateway: per-environment tools with read-only production' },
+    ],
+    shotsNote: 'Screens from Orrery’s built-in demo mode, with a fictitious team and data.',
     accent: 'violet',
   },
   {
@@ -118,6 +143,8 @@ export type SideProject = {
   stack: string[];
   live?: string;
   repo?: string;
+  shots?: Shot[];
+  shotsNote?: string;
   accent: 'cyan' | 'violet' | 'amber' | 'rose' | 'green';
 };
 
@@ -136,6 +163,12 @@ export const sideProjects: SideProject[] = [
     stack: ['TypeScript', 'Node.js', 'WebRTC', 'Docker', 'Terraform', 'AWS'],
     live: 'https://peekaboo.zaeimi.dev',
     repo: 'https://github.com/arax-zaeimi/peekaboo',
+    shots: [
+      { src: pkbToday, alt: 'Peekaboo Today screen for a four-month-old: one-tap feed, sleep and diaper logging, time since last feed and the next nap window', caption: 'Today' },
+      { src: pkbGrowth, alt: 'Peekaboo growth chart: weight plotted on the WHO percentile bands, 51st percentile', caption: 'Growth' },
+      { src: pkbHealth, alt: 'Peekaboo Health screen: Ontario routine vaccine schedule with visits marked as given', caption: 'Health' },
+    ],
+    shotsNote: 'A test family with sample records; real families’ data never leaves their account.',
     accent: 'rose',
   },
   {
@@ -151,19 +184,15 @@ export const sideProjects: SideProject[] = [
     stack: ['TypeScript', 'Three.js', 'Vite', 'AWS Lambda', 'DynamoDB', 'Terraform'],
     live: 'https://mycoolnurse.zaeimi.dev',
     repo: 'https://github.com/arax-zaeimi/mycoolnurse',
+    shots: [
+      { src: mcnHome, alt: 'MyCoolNurse home: the 3D nurse character, tonight’s drug buddy and the game modes', caption: 'Home' },
+      { src: mcnWard, alt: 'MyCoolNurse 3D ward: the nurse on a medical-surgical unit with a new patient arriving in bed 1', caption: 'The ward' },
+      { src: mcnCase, alt: 'MyCoolNurse AI-written patient case: a 74-year-old on post-op day 3, with the previous nurse’s report', caption: 'AI patient' },
+      { src: mcnLibrary, alt: 'MyCoolNurse drug library: 212 drugs with high-alert flags, interactions and Canadian brands', caption: 'Drug library' },
+    ],
+    shotsNote: 'Captured from the live site; the patient case was written by the AI during the shift.',
     accent: 'cyan',
   },
-];
-
-// Public repos shown under "Open source". Live details (stars, language, last update)
-// are read from GitHub on every build; the text here is the fallback.
-export const openSource: { repo: string; blurb: string }[] = [
-  { repo: 'IntegrationOptimization', blurb: 'Measures optimized vs. naive API integration in .NET 10: pooled HttpClient and streaming against buffering everything in memory.' },
-  { repo: 'azure-marketplace-sample-invoice-generator', blurb: 'Generates realistic Azure Marketplace invoice reconciliation files (all 45 fields, JSONL + GZ) for testing billing pipelines.' },
-  { repo: 'thunder-pay', blurb: 'Payment processing with sagas: EFT submission state machines, resumable sagas and Entity Framework migrations.' },
-  { repo: 'sumo-traffic-simulation', blurb: 'Traffic simulation on SUMO that adds and reroutes vehicles while the simulation runs, from my Concordia research.' },
-  { repo: 'thunder-infrastructre', blurb: 'Terraform infrastructure as code to provision cloud resources.' },
-  { repo: 'rag-py', blurb: 'A compact retrieval-augmented generation (RAG) app in Python.' },
 ];
 
 export type Job = {

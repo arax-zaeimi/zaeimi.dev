@@ -1,0 +1,30 @@
+---
+// Screenshots of a project. "browser" frames suit desktop apps, "phone" frames suit mobile apps.
+// Each one opens full size in a lightbox (see the script in index.astro).
+import { Image, getImage } from 'astro:assets';
+import type { Shot } from '../data/profile';
+
+interface Props { shots: Shot[]; frame: 'browser' | 'phone'; note?: string; label: string }
+const { shots, frame, note, label } = Astro.props;
+const large = await Promise.all(
+  shots.map((s) => getImage({ src: s.src, width: Math.min(s.src.width, frame === 'browser' ? 2400 : 900), format: 'webp', quality: 82 })),
+);
+const widths = frame === 'browser' ? [560, 840, 1200] : [240, 360, 480];
+const sizes = frame === 'browser' ? '(min-width: 1020px) 540px, (min-width: 760px) 45vw, 90vw' : '(min-width: 760px) 200px, 62vw';
+---
+<div class={`shots shots-${frame}`}>
+  <ul class="shots-list" aria-label={`${label} screenshots`}>
+    {shots.map((s, i) => (
+      <li>
+        <figure>
+          <a class="shot" href={large[i]!.src} data-lightbox data-alt={s.alt} data-caption={s.caption} aria-label={`Open screenshot: ${s.caption}`}>
+            {frame === 'browser' && <span class="chrome" aria-hidden="true"><i></i><i></i><i></i></span>}
+            <Image src={s.src} alt={s.alt} widths={widths} sizes={sizes} format="webp" quality={80} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+  {note && <p class="shots-note">{note}</p>}
+</div>

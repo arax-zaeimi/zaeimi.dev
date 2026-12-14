@@ -1,17 +1,16 @@
 # zaeimi.dev
 
-Source of [zaeimi.dev](https://zaeimi.dev), the portfolio of Arax Zaeimi, Backend & AI Engineer.
+Source of [arax.zaeimi.dev](https://arax.zaeimi.dev), the portfolio of Arax Zaeimi, Backend & AI Engineer.
 
 A static [Astro](https://astro.build) site: plain HTML and CSS with a few lines of JavaScript, built for speed and search engines (structured data, sitemap, link-preview cards).
 
 ## Updating the site
 
-Almost everything is in **[src/data/profile.ts](src/data/profile.ts)**: the hero, highlights, selected work, live projects, experience, skills and education. Edit it and push to `main`; GitHub Actions builds and publishes in about a minute.
+Almost everything is in **[src/data/profile.ts](src/data/profile.ts)**: the hero, highlights, selected work, live projects, experience, skills and education. Only the projects listed there appear on the site. Edit it and push to `main`; GitHub Actions builds and publishes in about a minute.
 
 - **New job or role:** add it at the top of `experience`.
 - **New live project:** add it to `sideProjects` (give it a subdomain such as `name.zaeimi.dev`).
-- **New public repo:** either add it to `openSource`, or just add the GitHub topic `portfolio` to the repo. Tagged repos appear on the next build.
-- Stars, languages and last-update dates come from GitHub on every build, and the site rebuilds daily on its own.
+- **Screenshots:** put PNGs in `src/assets/shots/<project>/`, import them at the top of `profile.ts` and list them under the project's `shots` (with alt text for screen readers and search). The build turns them into small WebP files; clicking one opens it full size.
 
 ## Run it locally
 
@@ -31,4 +30,4 @@ BROWSER="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" node scri
 
 ## Hosting
 
-GitHub Pages with the custom domain in `public/CNAME`. DNS is at Cloudflare (DNS only, not proxied): `A` records for `zaeimi.dev` to GitHub Pages, and `www` as a `CNAME` to `arax-zaeimi.github.io`.
+GitHub Pages with the custom domain in `public/CNAME` (`arax.zaeimi.dev`). DNS is at Cloudflare: a `CNAME` record `arax` → `arax-zaeimi.github.io`, set to DNS only (not proxied) so GitHub can issue the HTTPS certificate.

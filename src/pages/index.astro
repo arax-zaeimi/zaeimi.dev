@@ -1,25 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { site, hero, stats, work, sideProjects, openSource, experience, skills, education, languages } from '../data/profile';
-import { publicRepos, monthYear } from '../lib/github';
-
-const repos = await publicRepos(site.githubUser);
-const byName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
-const listed = new Set(openSource.map((o) => o.repo.toLowerCase()));
-
-// Curated repos first, then any public repo tagged with the GitHub topic "portfolio".
-const oss = [
-  ...openSource.map((o) => ({ ...o, gh: byName.get(o.repo.toLowerCase()) })),
-  ...repos
-    .filter((r) => r.topics.includes('portfolio') && !listed.has(r.name.toLowerCase()) && !r.fork && !r.archived)
-    .map((r) => ({ repo: r.name, blurb: r.description ?? '', gh: r })),
-].filter((o) => repos.length === 0 || o.gh); // with live data, hide repos that went private or were deleted
+import Shots from '../components/Shots.astro';
+import { site, hero, stats, work, sideProjects, experience, skills, education, languages } from '../data/profile';
 
 const updated = new Date().toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'America/Toronto' });
 const year = new Date().getFullYear();
 const nav = [
-  ['Work', '#work'], ['Projects', '#projects'], ['Experience', '#experience'], ['Open source', '#open-source'], ['Skills', '#skills'],
+  ['Work', '#work'], ['Projects', '#projects'], ['Experience', '#experience'], ['Skills', '#skills'],
 ];
 const orbit = [
   { r: 1, items: ['C#', '.NET', 'Azure'] },
@@ -108,6 +96,7 @@ const orbit = [
               )}
               <ul class="points">{w.points.map((p) => <li>{p}</li>)}</ul>
               <ul class="chips" aria-label="Technologies">{w.stack.map((s) => <li>{s}</li>)}</ul>
+              {w.shots && <Shots shots={w.shots} frame="browser" note={w.shotsNote} label={w.title} />}
             </article>
           ))}
         </div>
@@ -133,6 +122,7 @@ const orbit = [
               <p class="summary">{p.description}</p>
               <ul class="points">{p.highlights.map((h) => <li>{h}</li>)}</ul>
               <ul class="chips" aria-label="Technologies">{p.stack.map((s) => <li>{s}</li>)}</ul>
+              {p.shots && <Shots shots={p.shots} frame="phone" note={p.shotsNote} label={p.name} />}
               <div class="proj-links">
                 {p.live && <a class="btn primary sm" href={p.live} target="_blank" rel="noopener">Open {p.name} <Icon name="external" size={15} /></a>}
                 {p.repo && <a class="btn sm" href={p.repo} target="_blank" rel="noopener"><Icon name="github" size={15} /> Source</a>}
@@ -165,39 +155,11 @@ const orbit = [
       </div>
     </section>
 
-    <!-- Open source -->
-    {oss.length > 0 && (
-      <section class="section" id="open-source" aria-labelledby="oss-h">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <p class="kicker"><span>04</span> Open source</p>
-            <h2 id="oss-h">On GitHub</h2>
-            <p class="sec-sub">Experiments, tools and research code. <a class="inline" href={site.links.github} target="_blank" rel="me noopener">All repositories <Icon name="arrow" size={14} /></a></p>
-          </div>
-          <ul class="oss-grid">
-            {oss.map((o) => (
-              <li class="card oss reveal">
-                <a href={o.gh?.url ?? `${site.links.github}/${o.repo}`} target="_blank" rel="noopener">
-                  <h3><Icon name="github" size={16} /> {o.repo}</h3>
-                  <p>{o.blurb}</p>
-                  <p class="oss-meta">
-                    {o.gh?.language && <span><i class={`lang lang-${o.gh.language.replace(/[^a-z]/gi, '').toLowerCase()}`} aria-hidden="true"></i>{o.gh.language}</span>}
-                    {o.gh && o.gh.stars > 0 && <span><Icon name="star" size={13} /> {o.gh.stars}</span>}
-                    {o.gh?.pushedAt && <span>Updated {monthYear(o.gh.pushedAt)}</span>}
-                  </p>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )}
-
     <!-- Skills -->
     <section class="section" id="skills" aria-labelledby="skills-h">
       <div class="wrap">
         <div class="sec-head reveal">
-          <p class="kicker"><span>05</span> Skills</p>
+          <p class="kicker"><span>04</span> Skills</p>
           <h2 id="skills-h">The toolbox</h2>
         </div>
         <div class="skills-grid">
@@ -235,7 +197,7 @@ const orbit = [
       <div class="wrap">
         <div class="contact-card reveal">
           <div class="glow g3" aria-hidden="true"></div>
-          <p class="kicker"><span>06</span> Contact</p>
+          <p class="kicker"><span>05</span> Contact</p>
           <h2 id="contact-h">Let’s build something that ships.</h2>
           <p class="sec-sub">I’m based in Ottawa and work remotely across Canada. The fastest way to reach me is LinkedIn.</p>
           <div class="cta">
@@ -254,7 +216,29 @@ const orbit = [
     </div>
   </footer>
 
+  <dialog class="lightbox" aria-label="Screenshot">
+    <form method="dialog"><button class="lb-close" aria-label="Close">×</button></form>
+    <img alt="" />
+    <p class="lb-caption"></p>
+  </dialog>
+
   <script>
+    // Screenshot lightbox: a native <dialog>, so Esc and focus handling come for free.
+    // Without JavaScript the links simply open the full-size image.
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+    const lbImg = dlg.querySelector('img')!;
+    const lbCap = dlg.querySelector('.lb-caption')!;
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
+      if (!a || !dlg.showModal) return;
+      e.preventDefault();
+      lbImg.src = a.href;
+      lbImg.alt = a.dataset.alt ?? '';
+      lbCap.textContent = a.dataset.caption ?? '';
+      dlg.showModal();
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
     // Fade sections in as they scroll into view (skipped when motion is reduced).
     const els = document.querySelectorAll<HTMLElement>('.reveal');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {

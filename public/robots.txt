@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zaeimi.dev/sitemap-index.xml
+Sitemap: https://arax.zaeimi.dev/sitemap-index.xml
